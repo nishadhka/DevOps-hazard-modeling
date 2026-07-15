@@ -180,15 +180,29 @@ Why this seam is better than met/crop:
    availability, never summed.
 4. **Convergence composites (CDI, ASAP):** they are *useful* — a pre-fused
    convergence-of-evidence signal encodes real agronomic wisdom. But a composite
-   **XOR its atoms**. Two coherent configurations:
+   **XOR its atoms**. Two coherent configurations existed:
    - **Composite-led:** use CDI/ASAP as the observed-state summary; do not also
      add SPI/fAPAR/SMA atoms. Simplest; loses within-composite tuning.
    - **Atom-led:** use the atoms (SPI, fAPAR, soil moisture) as separate
      observation nodes; use CDI/ASAP only as an *external cross-check layer*, not
      as BN evidence. More control; more nodes to author.
-   The engine currently does an *incoherent third thing* — CDI as a node
-   **plus** `cur` (ERA5 SPI) **plus** `fpar` — which is why the ad-hoc discounts
-   were needed. Pick one configuration and the discounts largely disappear.
+   The engine did an *incoherent third thing* — CDI as a node **plus** `cur`
+   (ERA5 SPI) **plus** `fpar` — which is why the ad-hoc discounts were needed.
+
+   > **DECIDED (2026-07-14): ATOM-LED.** The BN consumes the atoms — SPI
+   > (precip), fAPAR (vegetation), soil moisture — as separate observation
+   > nodes. **CDI is removed as an evidence node** and retained ONLY as an
+   > independent cross-check, because it is a composite of those same atoms and
+   > feeding it back would double-count them. CDI is still computed and reported
+   > — it must be, to **verify against the ICPAC East Africa Drought Watch
+   > (EADW)** and to keep the recognised CDI product in the operational picture —
+   > but it never enters the posterior. Implemented in `pipeline/cdi_crosscheck.py`
+   > (CDI-vs-EADW reconciliation + observation↔forecast co-occurrence, posterior
+   > untouched). Two consequences: (a) the fAPAR double-count is resolved
+   > **structurally** — CDI is not evidence, so `--fapar-source none` is no longer
+   > needed and the cross-check CDI should be the FULL CDI (with fAPAR) to match
+   > EADW; (b) the operational BN run drops `--cdi`, and the `λ`-discounts that
+   > existed to paper over CDI↔atom overlap are no longer load-bearing for CDI.
 
 ---
 
