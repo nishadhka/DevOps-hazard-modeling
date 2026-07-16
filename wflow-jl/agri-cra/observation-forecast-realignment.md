@@ -123,6 +123,25 @@ tenses (obs 1983→ and forecast to 160 d) *and* a ready anomaly. wflow.jl and C
 
 ---
 
+> **✅ THE FUSION RE-CUT IS BUILT (2026-07-15).** `drought_bn_ibf_v1.jl` gained
+> `compute_observed_probs(cur, trn, fpar)`, `compute_forecast_probs(def, spa,
+> tail, agreement, w10, phase)`, and `fuse_tense(observed, forecast)`, wired as a
+> self-contained `--tense` path (`run_csv_tense`) that does NOT disturb the tested
+> met/RxInfer machinery. Both scorers reuse the EXACT tuned weights and
+> probability bins of `compute_risk_probs` (now interpolated so small modifiers
+> stay visible), partitioned by tense — nothing calibrated is thrown away.
+> Verified end-to-end (self-test 21 + a 4-case run): convergent-benign → Monitor
+> (conf 0.60); convergent-severe → Review; **both divergence cases (forecast-
+> leading AND obs-leading) → Assess with dropped confidence (~0.37)** — exactly
+> the "go and look" response to a wide posterior — with an `obs_forecast_reading`
+> column naming which tense leads. `--tense` is the realigned operational path;
+> the old `--agri` (met/crop) and `--cdi` remain for back-compat. Still expert-
+> tuned, not calibrated: `_TENSE_WMAX=0.6` (early-warning lean toward the worse
+> tense) and `_TENSE_DIVERGE=0.3` (divergence widening). The fusion is currently
+> **symmetric** in the two tenses — forecast-leading and obs-leading escalate
+> equally; the asymmetry (how much more to trust a realised observation than an
+> uncertain forecast) is the first calibration knob to add.
+
 ## 4. The realigned structure — OBSERVATION ⊕ FORECAST
 
 Re-cut the divorce-parents hierarchy along tense. The machinery is unchanged;
